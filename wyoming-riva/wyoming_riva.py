@@ -155,6 +155,7 @@ class RivaEventHandler(AsyncEventHandler):
             if self.voices:
                 # Default to the first available voice/language
                 language_code, voice_name = next(iter(self.voices.items()))
+                voice_name = str(voice_name).strip()
                 _LOGGER.debug("Using voice %s for language %s", voice_name, language_code)
             else:
                 _LOGGER.error("No TTS voices available")
@@ -248,12 +249,15 @@ def get_tts_voices(riva_uri: str) -> dict[str, str]:
         voice_name = None
         language_code = None
         
+        _LOGGER.debug("TTS Config received: %s", config)
         if config.model_config:
+            _LOGGER.debug("Found %d models in config", len(config.model_config))
             for model_config in config.model_config:
                 voice_name = None
                 language_code = None
                 if hasattr(model_config, "parameters"):
                     parameters = model_config.parameters
+                    _LOGGER.debug("Checking model: %s, params keys: %s", model_config.model_name, list(parameters.keys()))
                     if "voice_name" in parameters:
                         voice_name = parameters["voice_name"]
                     if "language_code" in parameters:
@@ -261,6 +265,7 @@ def get_tts_voices(riva_uri: str) -> dict[str, str]:
                 
                 if voice_name and language_code:
                     voices[language_code] = voice_name
+                    _LOGGER.debug("Found voice: %s for %s", voice_name, language_code)
                 
         return voices
     except Exception as e:
@@ -276,10 +281,27 @@ async def main() -> None:
 
     logging.basicConfig(level=logging.DEBUG if args.debug else logging.INFO)
 
-    # Discover capabilities
-    asr_languages = get_asr_languages(args.riva_uri)
-    tts_voices_map = get_tts_voices(args.riva_uri)
-    
+    # Wait for Riva to be ready
+    max_retries = 30
+    for i in range(max_retries):
+        try:
+            # Try to get ASR languages as a connectivity check
+            asr_languages = get_asr_languages(args.riva_uri)
+            tts_voices_map = get_tts_voices(args.riva_uri)
+            
+            if asr_languages or tts_voices_map:
+                break
+        except Exception:
+            pass
+            
+        if i < max_retries - 1:
+            _LOGGER.info("Waiting for Riva server at %s...", args.riva_uri)
+            await asyncio.sleep(5)
+    else:
+        _LOGGER.warning("Riva server did not respond after retries. Capabilities might be missing.")
+        asr_languages = ["en-US", "de-DE"] # Fallback
+        tts_voices_map = {}
+
     _LOGGER.info("Discovered ASR languages: %s", asr_languages)
     _LOGGER.info("Discovered TTS voices: %s", tts_voices_map)
 

@@ -28,7 +28,7 @@ services:
               capabilities: [gpu]
 
   wyoming-riva:
-    build: ./ha_integration
+    build: ./wyoming-riva
     container_name: wyoming-riva
     ports:
       - "${WYOMING_PORT:-10300}:10300"

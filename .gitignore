@@ -1,9 +1,9 @@
 # Riva Models and Data
-models/
+riva-speech/models/*
+!riva-speech/models/.gitkeep
 data/
 *.rmir
 *.riva
-
 # Python
 __pycache__/
 *.pyc
@@ -11,7 +11,10 @@ __pycache__/
 env/
 
 # Docker
-.env
+
 
 # Logs
 *.log
+
+# Secrets
+.env

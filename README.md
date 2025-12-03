@@ -17,7 +17,7 @@ It leverages the power of **NVIDIA GPUs** and **NVIDIA Riva** to run state-of-th
 
 **Riva Version Compatibility:**
 Ensure you use the correct `riva-speech` Docker tag compatible with your GPU driver and CUDA version.
-*   Check the [NVIDIA Riva Support Matrix](https://docs.nvidia.com/deeplearning/riva/user-guide/docs/support-matrix.html) for details.
+*   Check the [NVIDIA Riva Support Matrix](https://docs.nvidia.com/deeplearning/riva/user-guide/docs/support-matrix/support-matrix.html) for details.
 
 ---
 
@@ -94,7 +94,6 @@ You will now see a new "NVIDIA Riva" device. You can configure your Voice Assist
 
 ### Troubleshooting
 *   **Firewall**: Ensure port `10300` (Wyoming) and `50051` (Riva GRPC) are open on your Windows Firewall.
-*   **Audio Encoding**: If you get "Audio decoder exception", ensure you are using the latest version of this repo which forces `LINEAR_PCM` encoding.
 
 ## Architecture & Design Decisions
 
