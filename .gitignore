@@ -1,0 +1,17 @@
+# Riva Models and Data
+models/
+data/
+*.rmir
+*.riva
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+env/
+
+# Docker
+.env
+
+# Logs
+*.log

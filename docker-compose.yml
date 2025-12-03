@@ -1,0 +1,38 @@
+services:
+  riva-speech:
+    image: registry.labtagon.cloud/nvcr.io/nvidia/riva/riva-speech:2.19.0
+    container_name: riva-speech
+    shm_size: 1g
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    ports:
+      - "8000:8000"
+      - "8001:8001"
+      - "8002:8002"
+      - "50051:50051"
+    volumes:
+      - ./riva-speech/models:/data
+      - ./riva-speech/riva_init_config.sh:/opt/riva/config.sh
+    env_file:
+      - .env
+    environment:
+      - RIVA_MODEL_DEPLOY_KEY=${RIVA_MODEL_DEPLOY_KEY:-tlt_encode}
+    command: ["start-riva"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  wyoming-riva:
+    build: ./ha_integration
+    container_name: wyoming-riva
+    ports:
+      - "${WYOMING_PORT:-10300}:10300"
+    command: ["--riva-uri", "riva-speech:50051", "--uri", "tcp://0.0.0.0:10300", "--debug"]
+    depends_on:
+      - riva-speech
+    restart: unless-stopped
